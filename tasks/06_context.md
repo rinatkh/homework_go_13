@@ -1,29 +1,9 @@
-# 06 · Auth identity в request.Context
+# Задача 6. Пользователь в контексте
 
-## Что тренируем
+В internal/httpapi/authctx/context.go реализуйте WithUserID и UserID. Используйте закрытый тип ключа. Добавьте тесты для пустого контекста, положительного номера и нуля. Убедитесь, что исходный контекст не изменился.
 
-Request-scoped data и private context key.
-
-## Что должно получиться
-
-Реализуйте `WithUserID` и `UserID` в
-`internal/httpapi/authctx/context.go`.
-
-## Как рассуждать
-
-Middleware создаёт новый context для конкретного request. Handler извлекает
-положительный `int64`. Отсутствующее или неверное значение даёт `ok == false`.
-
-## Подсказка
-
-Используйте уже объявленный private `userIDKey`.
-
-## Частая ошибка
-
-Использовать строку `"userID"` или хранить identity в поле общего Handler.
-
-## Как проверить
+## Проверка
 
 ```bash
-go test ./internal/httpapi/middleware -v
+go test ./internal/httpapi/authctx -v
 ```

@@ -1,6 +1,6 @@
 // Package memory содержит потокобезопасные in-memory реализации repository.
-// Это infrastructure detail: usecase видит только интерфейсы user.Repository
-// и note.Repository.
+// Это infrastructure detail: usecase видит только интерфейсы authcase.Repository
+// и usecase.Repository.
 package memory
 
 import (

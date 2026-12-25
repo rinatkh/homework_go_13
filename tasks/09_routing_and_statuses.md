@@ -1,30 +1,9 @@
-# 09 · Protected routing и status mapping
+# Задача 9. Защищённые маршруты
 
-## Что тренируем
+Добавьте в internal/httpapi/router_test.go табличный тест TestProtectedMethods. Для всех пяти маршрутов заметок без токена проверьте 401 и WWW-Authenticate со значением Bearer. Для GET /health проверьте 200. Используйте готовые newRouter и request.
 
-Границу между public и protected endpoints, а также `401` и `403`.
-
-## Что должно получиться
-
-Изучите `internal/httpapi/router.go` и handlers. После предыдущих задач все
-`/notes` routes должны проходить `RequireUser`, а `/register` и `/login`
-оставаться public.
-
-## Как рассуждать
-
-Middleware формирует `401` до Handler. `note.ErrForbidden` появляется в UseCase
-и превращается Handler-ом в `403`.
-
-## Подсказка
-
-UseCase не должен возвращать `http.StatusForbidden`.
-
-## Частая ошибка
-
-Обернуть middleware-ом `/login`: клиент ещё не может предъявить token.
-
-## Как проверить
+## Проверка
 
 ```bash
-go test ./internal/httpapi -run ProtectedRoutesAndOwnership -v
+go test ./internal/httpapi -run Protected -v
 ```

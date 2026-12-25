@@ -1,33 +1,9 @@
-# 02 · Memory User Repository
+# Задача 2. Пользователи в памяти
 
-## Что тренируем
+В internal/repository/memory/user.go реализуйте Create и GetByEmail. Приведите почту к нижнему регистру, уберите крайние пробелы. Проверяйте дубликат и изменяйте nextID под одной блокировкой. Для чтения используйте RLock. Напишите TestUserRepository для дубликата и отсутствующего адреса.
 
-Repository implementation, map и `sync.RWMutex`.
-
-## Что должно получиться
-
-Реализуйте `Create` и `GetByEmail` в
-`internal/repository/memory/user.go`.
-
-## Как рассуждать
-
-HTTP requests выполняются конкурентно. `Create` меняет map и `nextID`, поэтому
-нужен `Lock`. `GetByEmail` только читает и использует `RLock`.
-
-Email хранится и ищется в lowercase. Duplicate даёт
-`user.ErrAlreadyExists`, неизвестный email — `user.ErrNotFound`.
-
-## Подсказка
-
-Сначала вычислите key, затем выполняйте lookup под соответствующим lock.
-
-## Частая ошибка
-
-Защитить map, но увеличивать `nextID` вне critical section.
-
-## Как проверить
+## Проверка
 
 ```bash
-go test ./internal/repository/memory -v
-go test -race ./internal/repository/memory
+go test -race ./internal/repository/memory -run UserRepository
 ```

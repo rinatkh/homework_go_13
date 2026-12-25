@@ -7,7 +7,7 @@ import (
 )
 
 func TestJWTManagerRoundTrip(t *testing.T) {
-	manager := NewJWTManager("test-secret", time.Hour)
+	manager := NewJWTManager("test-only-key-01234567890123456789", time.Hour)
 	manager.now = func() time.Time { return time.Unix(1_700_000_000, 0) }
 	token, err := manager.Issue(42)
 	if err != nil {
@@ -21,7 +21,7 @@ func TestJWTManagerRoundTrip(t *testing.T) {
 
 func TestJWTManagerRejectsExpiredToken(t *testing.T) {
 	now := time.Unix(1_700_000_000, 0)
-	manager := NewJWTManager("test-secret", time.Minute)
+	manager := NewJWTManager("test-only-key-01234567890123456789", time.Minute)
 	manager.now = func() time.Time { return now }
 	token, err := manager.Issue(42)
 	if err != nil {

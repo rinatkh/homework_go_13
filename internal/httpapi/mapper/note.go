@@ -6,7 +6,7 @@ import (
 )
 
 func NoteToResponse(value note.Note) dto.NoteResponse {
-	return dto.NoteResponse{ID: value.ID, Title: value.Title, Text: value.Text}
+	return dto.NoteResponse{ID: value.ID, Title: value.Title, Text: value.Text, Archived: value.Archived, CreatedAt: value.CreatedAt}
 }
 
 func NotesToResponse(values []note.Note) []dto.NoteResponse {

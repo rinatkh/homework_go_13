@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"log/slog"
 	"net/http"
 )
 
@@ -30,9 +31,12 @@ func decodeJSON(r *http.Request, dst any) error {
 func writeJSON(w http.ResponseWriter, status int, value any) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(status)
-	_ = json.NewEncoder(w).Encode(value)
+	if err := json.NewEncoder(w).Encode(value); err != nil {
+		slog.Error("response write failed", "status", status)
+	}
 }
 
 func writeError(w http.ResponseWriter, status int, message string) {
+	slog.Debug("request rejected", "status", status)
 	writeJSON(w, status, errorResponse{Error: message})
 }

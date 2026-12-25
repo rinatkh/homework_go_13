@@ -17,7 +17,8 @@ func NewRouter(
 
 	// Public endpoints: token ещё нет.
 	mux.HandleFunc("GET /health", func(w http.ResponseWriter, _ *http.Request) {
-		w.WriteHeader(http.StatusOK)
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"status":"ok"}`))
 	})
 	mux.HandleFunc("POST /register", authHandler.Register)
 	mux.HandleFunc("POST /login", authHandler.Login)
@@ -28,7 +29,7 @@ func NewRouter(
 	mux.Handle("GET /notes", protect(http.HandlerFunc(noteHandler.List)))
 	mux.Handle("GET /notes/{id}", protect(http.HandlerFunc(noteHandler.Get)))
 	mux.Handle("POST /notes", protect(http.HandlerFunc(noteHandler.Create)))
-	mux.Handle("PUT /notes/{id}", protect(http.HandlerFunc(noteHandler.Update)))
+	mux.Handle("PATCH /notes/{id}", protect(http.HandlerFunc(noteHandler.Update)))
 	mux.Handle("DELETE /notes/{id}", protect(http.HandlerFunc(noteHandler.Delete)))
 
 	return mux

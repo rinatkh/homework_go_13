@@ -3,6 +3,7 @@ package memory
 import (
 	"context"
 	"sync"
+	"time"
 
 	"github.com/rinatkh/homework_go_13/internal/note"
 )
@@ -21,6 +22,8 @@ func (r *NoteRepository) Create(_ context.Context, value note.Note) (note.Note, 
 	r.mu.Lock()
 	defer r.mu.Unlock()
 
+	value.CreatedAt = time.Now().UTC()
+	value.UpdatedAt = value.CreatedAt
 	value.ID = r.nextID
 	r.nextID++
 	r.items[value.ID] = value
@@ -51,9 +54,13 @@ func (r *NoteRepository) Update(_ context.Context, value note.Note) (note.Note, 
 	r.mu.Lock()
 	defer r.mu.Unlock()
 
-	if _, ok := r.items[value.ID]; !ok {
+	old, ok := r.items[value.ID]
+	if !ok {
 		return note.Note{}, note.ErrNotFound
 	}
+	value.OwnerID = old.OwnerID
+	value.CreatedAt = old.CreatedAt
+	value.UpdatedAt = time.Now().UTC()
 	r.items[value.ID] = value
 	return value, nil
 }
@@ -67,4 +74,16 @@ func (r *NoteRepository) Delete(_ context.Context, id int64) error {
 	}
 	delete(r.items, id)
 	return nil
+}
+
+func (r *NoteRepository) CountActive(_ context.Context, ownerID int64) (int, error) {
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+	n := 0
+	for _, v := range r.items {
+		if v.OwnerID == ownerID && v.IsActive() {
+			n++
+		}
+	}
+	return n, nil
 }

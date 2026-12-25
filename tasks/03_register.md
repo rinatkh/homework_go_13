@@ -1,34 +1,9 @@
-# 03 · Register UseCase
+# Задача 3. Регистрация
 
-## Что тренируем
+В internal/usecase/authcase/usecase.go реализуйте Register. Нормализуйте адрес, проверьте части до и после @. Пароль должен занимать от 8 до 72 байт. Сохраните пробелы пароля. Продолжайте создание только при user.ErrNotFound. Для занятого адреса верните user.ErrAlreadyExists. Вызовите Hash и сохраните пользователя с PasswordHash.
 
-Business validation, password hashing и dependency interfaces.
-
-## Что должно получиться
-
-Реализуйте `UseCase.Register` в `internal/user/usecase.go`.
-
-## Как рассуждать
-
-Порядок:
-
-1. normalize email;
-2. validate email/password;
-3. проверить duplicate;
-4. вызвать `PasswordHasher.Hash`;
-5. сохранить User с hash.
-
-## Подсказка
-
-`Repository.GetByEmail` возвращает `ErrNotFound`, если email свободен. Другие
-errors нельзя маскировать под duplicate.
-
-## Частая ошибка
-
-Передать `input.Password` в `PasswordHash` без вызова hasher.
-
-## Как проверить
+## Проверка
 
 ```bash
-go test ./internal/user -run Register -v
+go test ./internal/usecase/authcase -run Register -v
 ```

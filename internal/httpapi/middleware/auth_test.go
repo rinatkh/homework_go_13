@@ -9,25 +9,18 @@ import (
 	"github.com/rinatkh/homework_go_13/internal/httpapi/authctx"
 )
 
-type fakeVerifier struct {
-	userID int64
-	err    error
-}
-
-func (v fakeVerifier) Verify(string) (int64, error) { return v.userID, v.err }
-
 func TestAuthMiddleware(t *testing.T) {
 	tests := []struct {
 		name       string
 		header     string
-		verifier   fakeVerifier
+		verifier   verifierMock
 		wantStatus int
 		wantNext   bool
 	}{
 		{name: "missing header", wantStatus: http.StatusUnauthorized},
 		{name: "wrong scheme", header: "Basic abc", wantStatus: http.StatusUnauthorized},
-		{name: "invalid token", header: "Bearer bad", verifier: fakeVerifier{err: errors.New("invalid")}, wantStatus: http.StatusUnauthorized},
-		{name: "valid token", header: "Bearer good", verifier: fakeVerifier{userID: 42}, wantStatus: http.StatusNoContent, wantNext: true},
+		{name: "invalid token", header: "Bearer bad", verifier: verifierMock{err: errors.New("invalid")}, wantStatus: http.StatusUnauthorized},
+		{name: "valid token", header: "Bearer good", verifier: verifierMock{userID: 42}, wantStatus: http.StatusNoContent, wantNext: true},
 	}
 
 	for _, tt := range tests {

@@ -1,28 +1,8 @@
-# 05 · JWT Manager
+# Задача 5. Выпуск и проверка JWT
 
-## Что тренируем
+В internal/auth/token.go реализуйте Issue и Verify. Используйте библиотеку jwt/v5, HS256, user_id, iat и обязательный exp. Проверяйте длину ключа от 32 байт, положительный ID и положительный срок при выпуске. При проверке задайте WithExpirationRequired, WithValidMethods и WithTimeFunc(m.now). Неверный токен должен дать ErrInvalidToken.
 
-Token issuing/verifying за infrastructure contract.
-
-## Что должно получиться
-
-Реализуйте `Issue` и `Verify` в `internal/auth/token.go`.
-
-## Как рассуждать
-
-`Issue` создаёт HS256 token с `user_id`, `iat` и `exp`. `Verify` проверяет
-signature, expiration, ожидаемый алгоритм и положительный `user_id`.
-
-## Подсказка
-
-Используйте `jwt.ParseWithClaims`, `jwt.WithExpirationRequired`,
-`jwt.WithTimeFunc` и `jwt.WithValidMethods`.
-
-## Частая ошибка
-
-Доверять алгоритму из token header без allow-list или забыть проверку `exp`.
-
-## Как проверить
+## Проверка
 
 ```bash
 go test ./internal/auth -v

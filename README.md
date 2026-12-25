@@ -1,11 +1,12 @@
 # Homework 13 — защищённый Notes API
 
-Нужно завершить authentication и ownership authorization в уже разделённом
-Notes API. Starter содержит структуру, DTO, handlers, contracts и tests. Ваша
-задача — реализовать TODO по порядку, не перенося HTTP и JWT внутрь UseCase.
+Продолжаем Notes API из ДЗ 12. Добавьте регистрацию и вход, защитите маршруты и проверяйте владельца заметок. Выполняйте [12 практических заданий](docs/task.md) по порядку.
 
-PostgreSQL в этом задании не используется. Данные хранятся в потокобезопасных
-memory repositories.
+Модель note.Note сохраняет архив, CreatedAt и UpdatedAt. PATCH меняет только переданные поля. Публичный ответ содержит id, title, text, archived и created_at. Лимит в 50 активных заметок действует отдельно для каждого владельца. Создание и возврат из архива занимают место.
+
+Обработчики используют [NoteUseCase](internal/httpapi/handler/usecase.go) и [AuthUseCase](internal/httpapi/handler/auth_usecase.go). Сценарии лежат в [usecase](internal/usecase/usecase.go) и [authcase](internal/usecase/authcase/usecase.go). Каждый пакет описывает собственный интерфейс Repository. Моки вынесены в отдельные файлы `*_mock_test.go`. Используйте `make test-mocks` после реализации соответствующих TODO.
+
+Заметки остаются в памяти. Для пользователей выделена вторая map. Новый шаг — выборка по OwnerID. В ДЗ 14 к этому списку добавятся поиск и выдача по страницам.
 
 ## Целевая схема
 
@@ -37,7 +38,7 @@ Protected:
 | `POST` | `/notes` | `201` |
 | `GET` | `/notes` | `200` |
 | `GET` | `/notes/{id}` | `200` |
-| `PUT` | `/notes/{id}` | `200` |
+| `PATCH` | `/notes/{id}` | `200` |
 | `DELETE` | `/notes/{id}` | `204` |
 
 ## Request examples
@@ -81,40 +82,17 @@ Authorization: Bearer ey...
 
 | Ситуация | Status |
 |---|---:|
-| invalid JSON/ID/input | `400` |
+| Неверный JSON, ID или данные регистрации | `400` |
 | invalid credentials или token | `401` |
 | доступ к чужой Note | `403` |
 | Note отсутствует | `404` |
-| email уже занят | `409` |
+| Адрес занят, повторный архив или превышен лимит | `409` |
+| Пустой заголовок или пустой PATCH | `422` |
 | unexpected error | `500` |
 
 ## Порядок работы
 
-Читайте файлы `tasks/` строго по номеру:
-
-```text
-01 User и auth errors
-02 Memory User Repository
-03 Register
-04 Login
-05 JWT Manager
-06 Context
-07 Auth Middleware
-08 Note ownership
-09 Protected routing и error mapping
-10 Tests
-11 Manual lifecycle
-12 Architecture questions
-```
-
-Каждый файл содержит:
-
-- что тренируем;
-- что должно получиться;
-- как рассуждать;
-- подсказку;
-- частую ошибку;
-- как проверить.
+Откройте [список заданий](docs/task.md). В каждом файле есть условие и команда проверки.
 
 ## Стартовая проверка
 
@@ -136,7 +114,7 @@ make test
 - тела функций с `TODO`;
 - небольшие private helpers рядом с ними;
 - свои дополнительные tests;
-- комментарии с архитектурными ответами.
+- скрипт curl-demo и безопасное логирование.
 
 ## Что не менять
 
@@ -147,7 +125,7 @@ make test
 - routes;
 - dependency direction.
 
-Не добавляйте PostgreSQL, ORM, сторонний router, global user state или mocking
+Не добавляйте сторонний router, global user state или mocking
 framework.
 
 ## Acceptance criteria
@@ -166,7 +144,7 @@ framework.
 - UseCase не импортирует `net/http` или JWT package;
 - map и nextID защищены mutex;
 - `go test -race ./...` не находит гонок;
-- PostgreSQL не используется.
+- После перезапуска обе коллекции пусты.
 
 ## Проверка после решения
 
@@ -179,10 +157,11 @@ make vet
 make ci
 ```
 
-Ручной lifecycle:
+Для каждого нового запуска создавайте свежий ключ. После остановки сервера обе коллекции очищаются, и номера пользователей снова начинаются с единицы.
 
 ```bash
-make run
+export JWT_SECRET="$(openssl rand -hex 32)"
+LOG_LEVEL=DEBUG make run
 # второй терминал
 make curl-demo
 ```

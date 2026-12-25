@@ -9,23 +9,22 @@ import (
 	"testing"
 	"time"
 
-	"golang.org/x/crypto/bcrypt"
-
 	"github.com/rinatkh/homework_go_13/internal/auth"
 	"github.com/rinatkh/homework_go_13/internal/httpapi"
 	"github.com/rinatkh/homework_go_13/internal/httpapi/handler"
 	"github.com/rinatkh/homework_go_13/internal/httpapi/middleware"
-	"github.com/rinatkh/homework_go_13/internal/note"
 	"github.com/rinatkh/homework_go_13/internal/repository/memory"
-	"github.com/rinatkh/homework_go_13/internal/user"
+	"github.com/rinatkh/homework_go_13/internal/usecase"
+	"github.com/rinatkh/homework_go_13/internal/usecase/authcase"
+	"golang.org/x/crypto/bcrypt"
 )
 
 func newRouter() http.Handler {
 	users := memory.NewUserRepository()
 	notes := memory.NewNoteRepository()
-	tokens := auth.NewJWTManager("test-secret", time.Hour)
-	authUseCase := user.NewUseCase(users, auth.NewBcryptHasher(bcrypt.MinCost), tokens)
-	noteUseCase := note.NewUseCase(notes)
+	tokens := auth.NewJWTManager("test-only-key-01234567890123456789", time.Hour)
+	authUseCase := authcase.New(users, auth.NewBcryptHasher(bcrypt.MinCost), tokens)
+	noteUseCase := usecase.New(notes)
 	return httpapi.NewRouter(
 		handler.NewAuthHandler(authUseCase),
 		handler.NewNoteHandler(noteUseCase),
@@ -109,5 +108,28 @@ func assertStatus(t *testing.T, response *httptest.ResponseRecorder, want int) {
 	t.Helper()
 	if response.Code != want {
 		t.Fatalf("status = %d, want %d, body = %s", response.Code, want, response.Body.String())
+	}
+}
+
+func TestNotePatchPreservesArchiveRules(t *testing.T) {
+	r := newRouter()
+	a := registerAndLogin(t, r, "alice@example.com")
+	b := registerAndLogin(t, r, "bob@example.com")
+	created := request(t, r, "POST", "/notes", a, `{"title":"mine","text":"keep"}`)
+	assertStatus(t, created, 201)
+	patch := func(token, body string, status int) *httptest.ResponseRecorder {
+		t.Helper()
+		res := request(t, r, "PATCH", "/notes/1", token, body)
+		assertStatus(t, res, status)
+		return res
+	}
+	patch(b, `{"title":"foreign"}`, 403)
+	patch(a, `{}`, 422)
+	patch(a, `{"archived":true}`, 200)
+	patch(a, `{"archived":true}`, 409)
+	out := patch(a, `{"archived":false}`, 200)
+	var v map[string]any
+	if json.Unmarshal(out.Body.Bytes(), &v) != nil || v["title"] != "mine" || v["text"] != "keep" || v["archived"] != false || v["created_at"] == nil || len(v) != 5 {
+		t.Fatalf("unexpected note: %s", out.Body.String())
 	}
 }
